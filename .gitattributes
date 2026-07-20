@@ -1,0 +1,13 @@
+# Normalize line endings (Windows/WSL2 + macOS + Linux contributors)
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# Binary
+*.jar binary
+*.png binary
+*.jpg binary
+
+# Linguist: keep docs/diagrams from skewing language stats
+docs/** linguist-documentation
+*.mmd linguist-language=Mermaid
