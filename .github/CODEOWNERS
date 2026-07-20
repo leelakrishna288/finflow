@@ -1,0 +1,11 @@
+# Default owner for everything. REPLACE @your-github-username with your handle
+# after cloning — CODEOWNERS is user-specific by nature.
+* @leelakrishna288
+
+# Area ownership (demonstrates the mechanism; same owner today, but this is
+# how a real team would split review responsibility)
+/backend/payment-service/   @leelakrishna288
+/backend/fraud-service/     @leelakrishna288
+/ai/                        @leelakrishna288
+/infra/                     @leelakrishna288
+/docs/adr/                  @leelakrishna288

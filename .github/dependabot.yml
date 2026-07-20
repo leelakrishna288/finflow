@@ -1,0 +1,29 @@
+# Weekly dependency updates, grouped to keep PR noise low.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: {interval: weekly}
+    groups:
+      spring: {patterns: ["org.springframework*", "io.spring*"]}
+      testing: {patterns: ["org.junit*", "org.mockito*", "org.testcontainers*"]}
+
+  - package-ecosystem: pip
+    directory: /ai/investigation-service
+    schedule: {interval: weekly}
+    groups:
+      langchain: {patterns: ["langchain*", "langgraph*"]}
+
+  - package-ecosystem: pip
+    directory: /ai/mcp-server
+    schedule: {interval: weekly}
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    groups:
+      next: {patterns: ["next", "react", "react-dom"]}
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}

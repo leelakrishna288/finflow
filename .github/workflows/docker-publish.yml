@@ -1,0 +1,93 @@
+# Builds and publishes all service images to GitHub Container Registry (free).
+# Triggers: version tags (release artifacts) and manual dispatch.
+# Guarded per-service: skips services whose Dockerfile doesn't exist yet,
+# so early tags (v0.1.0) don't fail while the codebase grows.
+name: docker-publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gateway
+            context: backend
+            dockerfile: backend/gateway/Dockerfile
+          - name: identity-service
+            context: backend
+            dockerfile: backend/identity-service/Dockerfile
+          - name: payment-service
+            context: backend
+            dockerfile: backend/payment-service/Dockerfile
+          - name: fraud-service
+            context: backend
+            dockerfile: backend/fraud-service/Dockerfile
+          - name: notification-service
+            context: backend
+            dockerfile: backend/notification-service/Dockerfile
+          - name: ai-investigation-service
+            context: ai/investigation-service
+            dockerfile: ai/investigation-service/Dockerfile
+          - name: mcp-server
+            context: ai/mcp-server
+            dockerfile: ai/mcp-server/Dockerfile
+          - name: frontend
+            context: frontend
+            dockerfile: frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Dockerfile exists
+        id: exists
+        run: |
+          if [ -f "${{ matrix.dockerfile }}" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping ${{ matrix.name }} — Dockerfile not present yet"
+          fi
+
+      - name: Set up Buildx
+        if: steps.exists.outputs.found == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: steps.exists.outputs.found == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata (tags = semver + sha)
+        if: steps.exists.outputs.found == 'true'
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+
+      - name: Build and push
+        if: steps.exists.outputs.found == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
